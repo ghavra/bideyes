@@ -5,7 +5,6 @@ export const CONFIG = {
   OPERATOR_LEGAL: "BidEyes",
   OPERATOR_FULL: "BidEyes, a sole proprietorship owned and operated by Raghav Sharma",
   FOUNDED: "March 2026",
-  ADDRESS: "India Habitat Centre, Lodhi Road, New Delhi, Delhi – 110003, India",
   JURISDICTION: "Delhi, India",
   FOUNDER_EMAIL: "founder@bideyes.tech",
   SUPPORT_EMAIL: "support@bideyes.tech"
