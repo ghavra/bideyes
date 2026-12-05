@@ -1,4 +1,4 @@
-# HVAX (hvax.dev)
+# BidEyes (bideyes.tech)
 
-Marketing site for HVAX (https://hvax.dev).
+Marketing site for BidEyes (https://bideyes.tech).
 Pre-bid risk review pipeline for commercial electrical subcontractors.

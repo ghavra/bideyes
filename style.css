@@ -1,5 +1,5 @@
 /* =====================================================
-   HVAX — Landing Page  v3 (dark premium)
+   BidEyes — Landing Page  v3 (dark premium)
    style.css
    Dark canvas, violet→blue gradient accents, glass nav,
    gradient display type, glowing bento cards.
@@ -1058,7 +1058,7 @@ img, svg { display: block; }
   stroke: #fff;
 }
 
-/* ── What HVAX Finds ────────────────────────────── */
+/* ── What BidEyes Finds ────────────────────────────── */
 .finds {
   background: transparent;
   overflow: hidden;
@@ -1737,7 +1737,7 @@ img, svg { display: block; }
   box-shadow: 0 0 0 4px rgba(248,113,113,0.18) !important;
 }
 
-/* ── About HVAX (Footer addition) ──────────────────── */
+/* ── About BidEyes (Footer addition) ──────────────────── */
 .footer__about {
   margin-top: var(--s-6);
   font-size: var(--text-sm);

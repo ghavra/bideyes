@@ -1,5 +1,5 @@
 /* =====================================================
-   HVAX — Landing Page  v2
+   BidEyes — Landing Page  v2
    script.js
    ===================================================== */
 'use strict';
@@ -158,16 +158,16 @@ const qsa = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
   }
 
   function buildMailto(d) {
-    const subject = `HVAX Sample Review Request — ${d.company || 'New Request'}`;
+    const subject = `BidEyes Sample Review Request — ${d.company || 'New Request'}`;
     const body =
-      `Hello,\n\nI'd like to request a sample HVAX review.\n\n` +
+      `Hello,\n\nI'd like to request a sample BidEyes review.\n\n` +
       `Name:    ${d.name    || ''}\n` +
       `Company: ${d.company || ''}\n` +
       `Email:   ${d.email   || ''}\n` +
       `Role:    ${d.role    || ''}\n` +
       (d.notes ? `\nNotes:\n${d.notes}\n` : '') +
       `\nPlease reach out to coordinate getting documents to you.\n\nThanks`;
-    return `mailto:founder@hvax.dev?subject=${enc(subject)}&body=${enc(body)}`;
+    return `mailto:founder@bideyes.tech?subject=${enc(subject)}&body=${enc(body)}`;
   }
 
   function enc(s)       { return encodeURIComponent(s); }

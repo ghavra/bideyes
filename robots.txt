@@ -4,4 +4,4 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-Sitemap: https://hvax.dev/sitemap.xml
+Sitemap: https://bideyes.tech/sitemap.xml
