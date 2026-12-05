@@ -42,6 +42,15 @@
   --grad-text:   linear-gradient(100deg, #ffffff 0%, #e9e4ff 30%, #b39bff 62%, #6aa8ff 100%);
   --grad-border: linear-gradient(140deg, rgba(160,120,255,0.55) 0%, rgba(255,255,255,0.08) 40%, rgba(255,255,255,0.04) 60%, rgba(70,150,255,0.45) 100%);
 
+  /* Adaptive Brand Mark & Wordmark */
+  --logo-1:      #c4b5fd;
+  --logo-2:      #818cf8;
+  --logo-3:      #38bdf8;
+  --logo-iris-1: #7dd3fc;
+  --logo-iris-2: #38bdf8;
+  --logo-iris-3: #4f46e5;
+  --logo-pupil:  #05060a;
+
   /* Semantic */
   --danger:  #f87171;
   --warn:    #fbbf24;
@@ -306,15 +315,50 @@ img, svg { display: block; }
 }
 
 .nav__logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--s-3);
+  gap: 10px;
   text-decoration: none;
   flex-shrink: 0;
+  color: var(--ink);
+  transition: opacity var(--d-fast) var(--ease);
 }
 
-.nav__logo img {
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 0 18px rgba(122,61,255,0.45) !important;
+.nav__logo:hover {
+  opacity: 0.9;
+}
+
+.nav__mark {
+  height: 32px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 12px rgba(122,61,255,0.38));
+}
+
+.nav__wordmark-svg {
+  height: 26px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+  transform: translateY(1px);
+}
+
+[data-theme="light"],
+.theme-light {
+  --ink:         #0a0c10;
+  --logo-1:      #6d28d9;
+  --logo-2:      #4f46e5;
+  --logo-3:      #146ef5;
+  --logo-iris-1: #38bdf8;
+  --logo-iris-2: #146ef5;
+  --logo-iris-3: #5b21b6;
+  --logo-pupil:  #070913;
+}
+
+[data-theme="light"] .nav__mark,
+.theme-light .nav__mark {
+  filter: drop-shadow(0 2px 8px rgba(79,70,229,0.22));
 }
 
 .nav__wordmark {
