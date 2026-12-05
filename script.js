@@ -1,33 +1,38 @@
-/* =====================================================
-   BidEyes — Landing Page  v2
+/* ==========================================================================
+   BidEyes — Editorial Interaction & Product Demonstration Controller
    script.js
-   ===================================================== */
+   ========================================================================== */
 'use strict';
 
-/* ── Micro-utilities ──────────────────────────────── */
 const qs  = (sel, ctx = document) => ctx.querySelector(sel);
 const qsa = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ── 1. Nav — scroll glass effect ─────────────────── */
+/* ── 1. Sticky Nav Border on Scroll ─────────────────────────────────────── */
 (function initNav() {
   const nav = qs('#nav');
   if (!nav) return;
 
   let ticking = false;
   const update = () => {
-    nav.classList.toggle('scrolled', window.scrollY > 24);
+    nav.classList.toggle('scrolled', window.scrollY > 12);
     ticking = false;
   };
 
   window.addEventListener('scroll', () => {
-    if (!ticking) { requestAnimationFrame(update); ticking = true; }
+    if (!ticking) {
+      requestAnimationFrame(update);
+      ticking = true;
+    }
   }, { passive: true });
 
-  update(); // set correct state on initial load
+  update();
 })();
 
-/* ── 2. Mobile hamburger ───────────────────────────── */
+/* ── 2. Mobile Navigation Drawer ────────────────────────────────────────── */
 (function initHamburger() {
+  const nav  = qs('#nav');
   const btn  = qs('#hamburger');
   const menu = qs('#mobile-menu');
   if (!btn || !menu) return;
@@ -36,235 +41,274 @@ const qsa = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
     btn.classList.toggle('open', open);
     menu.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', String(open));
-    // lock body scroll when menu is open
     document.body.style.overflow = open ? 'hidden' : '';
   }
 
-  btn.addEventListener('click', () => setOpen(!btn.classList.contains('open')));
-
-  // Any link or button inside the menu closes it
-  qsa('a, button', menu).forEach(el => el.addEventListener('click', () => setOpen(false)));
-
-  // Click outside
-  document.addEventListener('click', e => {
-    if (nav && !nav.contains(e.target)) setOpen(false);
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(!btn.classList.contains('open'));
   });
 
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') setOpen(false);
-  });
-})();
+  qsa('a, button', menu).forEach(el =>
+    el.addEventListener('click', () => setOpen(false))
+  );
 
-/* ── 3. Modal ──────────────────────────────────────── */
-(function initModal() {
-  const overlay    = qs('#modal-overlay');
-  const closeBtn   = qs('#modal-close');
-  const form       = qs('#sample-form');
-  const formState  = qs('#modal-form-state');
-  const successEl  = qs('#form-success');
-  const submitBtn  = qs('#form-submit-btn');
-  const emailField = qs('#f-email');
-
-  if (!overlay) return;
-
-  let lastFocus = null;
-  let isOpen = false;
-
-  // Every button that should open the modal
-  const openers = qsa('#hero-cta, #nav-cta, #product-cta, #final-cta, .mobile-cta');
-
-  function openModal() {
-    lastFocus = document.activeElement;
-    isOpen = true;
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    setTimeout(() => {
-      const first = qs('input:not([disabled]), button:not([disabled])', overlay);
-      if (first) first.focus();
-    }, 340);
-  }
-
-  function closeModal() {
-    isOpen = false;
-    overlay.classList.remove('open');
-    document.body.style.overflow = '';
-    if (lastFocus) lastFocus.focus();
-  }
-
-  openers.forEach(el => el.addEventListener('click', openModal));
-  closeBtn.addEventListener('click', closeModal);
-  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) closeModal(); });
-
-  /* Focus trap */
-  overlay.addEventListener('keydown', e => {
-    if (e.key !== 'Tab' || !isOpen) return;
-    const focusable = qsa(
-      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]',
-      overlay
-    );
-    const first = focusable[0];
-    const last  = focusable[focusable.length - 1];
-    if (!first) return;
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
-
-  /* Form submit */
-  if (!form) return;
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (!validateForm()) return;
-
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = 'Sending…';
-
-    const data   = Object.fromEntries(new FormData(form));
-    const mailto = buildMailto(data);
-
-    // Open mailto in background tab
-    const a = Object.assign(document.createElement('a'), { href: mailto, target: '_blank' });
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    await sleep(500);
-    formState.style.display = 'none';
-    successEl.style.display = 'flex';
-  });
-
-  // Clear errors on typing
-  qsa('.form-input, .form-select, .form-textarea', form).forEach(f => {
-    f.addEventListener('input', () => f.classList.remove('field-error'));
-  });
-
-  /* Helpers */
-  function validateForm() {
-    let ok = true;
-
-    qsa('[required]', form).forEach(f => {
-      f.classList.remove('field-error');
-      if (!f.value.trim()) { f.classList.add('field-error'); ok = false; }
-    });
-
-    if (emailField?.value && !isEmail(emailField.value)) {
-      emailField.classList.add('field-error');
-      ok = false;
+  document.addEventListener('click', (e) => {
+    if (!menu.classList.contains('open')) return;
+    if (nav && !nav.contains(e.target) && !menu.contains(e.target)) {
+      setOpen(false);
     }
+  });
 
-    if (!ok) qs('.field-error', form)?.focus();
-    return ok;
-  }
-
-  function buildMailto(d) {
-    const subject = `BidEyes Sample Review Request — ${d.company || 'New Request'}`;
-    const body =
-      `Hello,\n\nI'd like to request a sample BidEyes review.\n\n` +
-      `Name:    ${d.name    || ''}\n` +
-      `Company: ${d.company || ''}\n` +
-      `Email:   ${d.email   || ''}\n` +
-      `Role:    ${d.role    || ''}\n` +
-      (d.notes ? `\nNotes:\n${d.notes}\n` : '') +
-      `\nPlease reach out to coordinate getting documents to you.\n\nThanks`;
-    return `mailto:founder@bideyes.tech?subject=${enc(subject)}&body=${enc(body)}`;
-  }
-
-  function enc(s)       { return encodeURIComponent(s); }
-  function isEmail(s)   { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
-  function sleep(ms)    { return new Promise(r => setTimeout(r, ms)); }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('open')) setOpen(false);
+  });
 })();
 
-/* ── 4. Scroll-reveal with IntersectionObserver ────── */
+/* ── 3. Subtle Hero Document Layer Scroll Depth ─────────────────────────── */
+(function initInspectionParallax() {
+  const stage = qs('.inspection-stage');
+  if (!stage || prefersReducedMotion()) return;
+
+  let ticking = false;
+  const update = () => {
+    const rect = stage.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    const progress = Math.max(-1, Math.min(1, (rect.top - vh * 0.2) / vh));
+    const shift = Math.round(progress * 18 * 10) / 10;
+    stage.style.setProperty('--scroll-shift', `${shift}px`);
+    ticking = false;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(update);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  update();
+})();
+
+/* ── 4. IntersectionObserver Scroll Reveals ─────────────────────────────── */
 (function initReveal() {
-  // Hero elements animate via CSS keyframes (above-fold), skip them
-  const els = qsa('.reveal').filter(el => !el.closest('.hero'));
+  const els = qsa('.reveal');
   if (!els.length) return;
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (prefersReducedMotion()) {
     els.forEach(el => el.classList.add('in-view'));
     return;
   }
 
-  const io = new IntersectionObserver(
-    entries => entries.forEach(e => {
+  const revealVisible = () => {
+    const vh = window.innerHeight || 900;
+    els.forEach(el => {
+      if (el.classList.contains('in-view')) return;
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 1.05 && r.bottom > -40) {
+        el.classList.add('in-view');
+      }
+    });
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
       if (e.isIntersecting) {
         e.target.classList.add('in-view');
         io.unobserve(e.target);
       }
-    }),
-    { threshold: 0.10, rootMargin: '0px 0px -48px 0px' }
-  );
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -24px 0px' });
 
   els.forEach(el => io.observe(el));
+  window.addEventListener('hashchange', () => setTimeout(revealVisible, 60));
+  window.addEventListener('load', revealVisible);
+  revealVisible();
 })();
 
-/* ── 5. Smooth scroll (anchor links) ──────────────── */
+/* ── 5. Interactive Product Demonstration Workbench ─────────────────────── */
+(function initWorkbench() {
+  const root = qs('#wb-demo');
+  if (!root) return;
+
+  const FINDINGS = {
+    'f01': {
+      id: '#01',
+      severity: 'P1 · BEFORE PRICING',
+      category: 'Bid Risk · Price',
+      title: 'Temporary power: $150,000 appears twice with conflicting wording',
+      docs: ['manual-div00', 'manual-div26'],
+      excerpts: [
+        {
+          doc: 'Project Manual · §002226.01 item 17.a',
+          page: 'p. 206',
+          quote: '"Include an amount of One Hundred Fifty Thousand ($150,000) for power usage costs. Any unused portion of these funds will be credited to the Owner."'
+        },
+        {
+          doc: 'Project Manual · §002226.01 3.02.D.3.a.2)',
+          page: 'p. 218',
+          quote: '"Include an allowance of $150,000 in this Contractor\'s bid for temporary power"'
+        }
+      ],
+      sourceSummary: 'Project Manual p. 206 (§002226.01 item 17.a) and p. 218 (3.02.D.3.a.2)',
+      issue: 'The package states $150,000 for temporary power in two locations with different wording. Item 17.b also states the Owner pays power usage costs, while 3.02.D.3.a.2 ends without defining what the allowance covers.',
+      impact: 'If both are one allowance and you carry it twice, you are $150,000 high. If they are two allowances and you carry it once, you are $150,000 low.',
+      action: 'Issue RFI before pricing to confirm whether these are one allowance or two separate allowances and whether Contractor or Owner pays power usage.',
+      rfi: 'Section 002226.01 item 17.a requires $150,000 for power usage costs while item 17.b states Owner pays power usage, and 3.02.D.3.a.2) requires a $150,000 temporary-power allowance. Please confirm (1) whether these are one allowance or two, (2) what 3.02.D.3.a.2) covers, and (3) who pays power usage costs.'
+    },
+    'f02': {
+      id: '#02',
+      severity: 'P1 · COMPLIANCE',
+      category: 'Contradiction · Div 01 vs Div 26',
+      title: 'Shutdown notice conflicts: 48 hours in Electrical vs 72 hours in Division 01',
+      docs: ['manual-div01', 'manual-div26'],
+      excerpts: [
+        {
+          doc: 'Division 01 · General Requirements',
+          page: 'Div 01',
+          quote: '"Coordinate all utility and service interruptions with Owner minimum 72 hours in advance of scheduled shutdown."'
+        },
+        {
+          doc: 'Division 26 · Electrical Scope',
+          page: 'Div 26',
+          quote: '"Provide 48-hour advance written notice prior to any electrical power shutdown or tie-in work."'
+        }
+      ],
+      sourceSummary: 'Division 01 General Requirements vs Division 26 Electrical Scope',
+      issue: 'Two sections specify incompatible advance-notice windows for electrical shutdowns on an occupied school campus.',
+      impact: 'Planning tie-ins and off-hours labor around a 48-hour window can violate Division 01 schedule rules and trigger rejected shutdown requests.',
+      action: 'Carry the stricter 72-hour coordination requirement in schedule assumptions and submit RFI to reconcile.',
+      rfi: 'Division 01 requires 72 hours advance notice for utility shutdowns whereas Division 26 specifies 48 hours. Please confirm which notice period governs Electrical work.'
+    },
+    'f03': {
+      id: '#03',
+      severity: 'P1 · ADDENDA DELTA',
+      category: 'Scope Gap · Addendum 1',
+      title: 'Theatre lighting removed in Addendum 1, but fixture package stays in scope list',
+      docs: ['addendum-1', 'manual-div26'],
+      excerpts: [
+        {
+          doc: 'Addendum 1 · Section B',
+          page: 'Addendum 1',
+          quote: '"Removed theatre lighting reference from Electric scope."'
+        },
+        {
+          doc: 'Project Manual · §002226.01 Scope Item 25',
+          page: 'Base Manual',
+          quote: '"Scope list item 25: 26 5010 Theatrical Fixture Package — 26 5020 Theatrical Lighting Distribution and Control remains in specification index."'
+        }
+      ],
+      sourceSummary: 'Addendum 1 Section B vs §002226.01 scope list item 25 & spec index',
+      issue: 'Addendum 1 removed the theatre lighting reference from Electric scope, yet base scope item 25 and spec sections 26 5010 / 26 5020 were never deleted.',
+      impact: 'Carrying theatrical fixtures and dimming distribution unnecessarily inflates bid pricing; omitting them without written clarification risks scope dispute.',
+      action: 'Issue RFI before pricing to confirm formal exclusion of 26 5010 and 26 5020 from BP 03B.',
+      rfi: 'Addendum 1, Section B states "Removed theatre lighting reference from Electric scope." However, §002226.01 item 25 still lists 26 5010 and 26 5020 remains in the spec index. Please confirm whether 26 5010 and 26 5020 are excluded from Electrical (BP 03B).'
+    },
+    'f04': {
+      id: 'F-07',
+      severity: 'P1 · VERIFY',
+      category: 'Contradiction · Drawing vs Spec',
+      title: 'Panel schedule and specification disagree on main breaker rating (400A vs 600A)',
+      docs: ['drawing-e301', 'manual-div26'],
+      excerpts: [
+        {
+          doc: 'Electrical Drawings · Sheet E-301',
+          page: 'Sheet E-301',
+          quote: '"PANEL SCHEDULE — MAIN BREAKER: 400 A"'
+        },
+        {
+          doc: 'Project Manual · Spec 26 24 16, Part 2',
+          page: 'Spec 26 24 16',
+          quote: '"Main circuit breaker: 600 A frame, 100 percent rated"'
+        }
+      ],
+      sourceSummary: 'Sheet E-301 panel schedule vs Spec 26 24 16 Part 2',
+      issue: 'Panel schedule calls out a 400A main breaker while the panelboard specification requires a 600A frame, 100%-rated main circuit breaker.',
+      impact: 'Substantial switchgear cost difference and potential lead-time shift between a 400A standard breaker and a 600A 100%-rated frame.',
+      action: 'Searched full package for other references (none found). Request engineer confirmation or carry the 600A 100%-rated assembly.',
+      rfi: 'Sheet E-301 panel schedule specifies "MAIN BREAKER: 400 A", whereas Spec 26 24 16 Part 2 specifies "600 A frame, 100 percent rated". Please confirm the required main breaker rating and frame size.'
+    }
+  };
+
+  const tabs = qsa('.wb-tab', root);
+  const docItems = qsa('.wb-doc', root);
+  const viewerBarDoc = qs('#wb-viewer-doc', root);
+  const excerptsWrap = qs('#wb-excerpts', root);
+  const badgesWrap   = qs('#wb-badges', root);
+  const titleEl      = qs('#wb-detail-title', root);
+  const sourceEl     = qs('#wb-source', root);
+  const issueEl      = qs('#wb-issue', root);
+  const impactEl     = qs('#wb-impact', root);
+  const actionEl     = qs('#wb-action', root);
+  const rfiEl        = qs('#wb-rfi', root);
+
+  function renderFinding(key) {
+    const f = FINDINGS[key];
+    if (!f) return;
+
+    tabs.forEach(t => {
+      const active = t.dataset.finding === key;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+
+    docItems.forEach(d => {
+      d.classList.toggle('is-active', f.docs.includes(d.dataset.doc));
+    });
+
+    if (viewerBarDoc) {
+      viewerBarDoc.textContent = `${f.id} · Cross-document evidence comparison`;
+    }
+
+    if (excerptsWrap) {
+      excerptsWrap.innerHTML = f.excerpts.map((ex, idx) => `
+        ${idx > 0 ? '<div class="wb-connector-line">Cross-referenced against</div>' : ''}
+        <div class="wb-excerpt-box">
+          <div class="wb-excerpt-box__cite">
+            <span>${ex.doc}</span>
+            <span>${ex.page}</span>
+          </div>
+          <div class="wb-excerpt-box__quote">${ex.quote}</div>
+        </div>
+      `).join('');
+    }
+
+    if (badgesWrap) {
+      badgesWrap.innerHTML = `
+        <span class="wb-pill wb-pill--p1">${f.severity}</span>
+        <span class="wb-pill wb-pill--cat">${f.category}</span>
+      `;
+    }
+
+    if (titleEl)  titleEl.textContent  = f.title;
+    if (sourceEl) sourceEl.textContent = f.sourceSummary;
+    if (issueEl)  issueEl.textContent  = f.issue;
+    if (impactEl) impactEl.textContent = f.impact;
+    if (actionEl) actionEl.textContent = f.action;
+    if (rfiEl)    rfiEl.textContent    = f.rfi;
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => renderFinding(tab.dataset.finding));
+  });
+
+  renderFinding('f01');
+})();
+
+/* ── 6. Smooth Scroll for In-Page Anchors ───────────────────────────────── */
 (function initSmoothScroll() {
-  const NAV_H = 68;
+  const NAV_H = 76;
   qsa('a[href^="#"]').forEach(a => {
     a.addEventListener('click', e => {
-      const target = qs(a.getAttribute('href'));
+      const id = a.getAttribute('href');
+      if (!id || id === '#') return;
+      const target = qs(id);
       if (!target) return;
       e.preventDefault();
       window.scrollTo({
         top: target.getBoundingClientRect().top + window.scrollY - NAV_H,
-        behavior: 'smooth',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth'
       });
     });
   });
-})();
-
-/* ── 6. Active nav link highlight on scroll ─────────── */
-(function initActiveNav() {
-  const sections = qsa('section[id]');
-  const links    = qsa('.nav__links a');
-  if (!sections.length || !links.length) return;
-
-  const io = new IntersectionObserver(
-    entries => entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      const id = e.target.id;
-      links.forEach(l => {
-        const on = l.getAttribute('href') === `#${id}`;
-        l.style.color      = on ? 'var(--ink)' : '';
-        l.style.fontWeight = on ? '700' : '';
-      });
-    }),
-    { threshold: 0.45 }
-  );
-
-  sections.forEach(s => io.observe(s));
-})();
-
-/* ── 7. Hero findings — staggered re-entry animation ── */
-(function initHeroFindings() {
-  const items = qsa('.fi');
-  if (!items.length) return;
-
-  // Replay the entrance animation once the hero card enters view
-  const card = qs('.review-card');
-  if (!card) return;
-
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      items.forEach((item, i) => {
-        item.style.animationDelay = `${0.25 + i * 0.2}s`;
-        // Force reflow to restart keyframe
-        item.style.animationName = 'none';
-        void item.offsetHeight;
-        item.style.animationName = '';
-      });
-      io.unobserve(e.target);
-    });
-  }, { threshold: 0.3 });
-
-  io.observe(card);
-})();
-
-/* ── 8. Footer year ────────────────────────────────── */
-(() => {
-  const el = qs('#year');
-  if (el) el.textContent = new Date().getFullYear();
 })();
