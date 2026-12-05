@@ -337,7 +337,7 @@ img, svg { display: block; }
 }
 
 .nav__wordmark-svg {
-  height: 26px;
+  height: 30px;
   width: auto;
   display: block;
   flex-shrink: 0;
