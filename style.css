@@ -1669,8 +1669,18 @@ a {
 .footer__brand {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 14px;
   color: var(--dark-ink);
+}
+
+.footer__tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--dark-muted);
+  padding-left: 14px;
+  border-left: 1px solid var(--dark-border);
 }
 
 .footer__links {
