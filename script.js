@@ -226,7 +226,31 @@ const prefersReducedMotion = () =>
       issue: 'Panel schedule calls out a 400A main breaker while the panelboard specification requires a 600A frame, 100%-rated main circuit breaker.',
       impact: 'Substantial switchgear cost difference and potential lead-time shift between a 400A standard breaker and a 600A 100%-rated frame.',
       action: 'Searched full package for other references (none found). Request engineer confirmation or carry the 600A 100%-rated assembly.',
-      rfi: 'Sheet E-301 panel schedule specifies "MAIN BREAKER: 400 A", whereas Spec 26 24 16 Part 2 specifies "600 A frame, 100 percent rated". Please confirm the required main breaker rating and frame size.'
+      rfi: 'Sheet E-301 panel schedule specifies "MAIN BREAKER: 400 A", whereas Spec 26 24 16 Part 2 specifies "600 A frame, 100 percent rated". Please confirm the required main breaker rating and frame size.',
+      schematicHtml: `
+        <div class="cad-sheet" style="padding:12px; border-color:#2D3440; background:#F8FAFC;">
+          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.62rem; color:#475569; margin-bottom:6px;">
+            <span>CAD SCHEMATIC &middot; SHEET E-301 vs SPEC 26 24 16</span>
+            <span style="color:#C2410C; font-weight:600;">AMPACITY CONFLICT</span>
+          </div>
+          <svg viewBox="0 0 460 112" fill="none" style="width:100%; height:auto; display:block;">
+            <path d="M0 28H460 M0 56H460 M0 84H460 M115 0V112 M230 0V112 M345 0V112" stroke="#E2E8F0" stroke-width="0.75"/>
+            <rect x="18" y="18" width="170" height="76" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
+            <text x="28" y="36" fill="#1E3A5F" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">SHEET E-301 · SCHEDULE</text>
+            <rect x="28" y="46" width="150" height="34" fill="#FFF7ED" stroke="#FF6600" stroke-dasharray="3 2"/>
+            <text x="36" y="61" fill="#0A0A0A" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">MAIN BREAKER: 400 A</text>
+            <text x="36" y="74" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="7.5">MDP-1 Feeder &middot; 480V/277V</text>
+            <path d="M188 56 H272" stroke="#FF6600" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <circle cx="230" cy="56" r="11" fill="#FF6600"/>
+            <text x="230" y="59.5" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">!=</text>
+            <rect x="272" y="18" width="170" height="76" fill="#0A0A0A" stroke="#FF6600" stroke-width="1.4"/>
+            <text x="282" y="36" fill="#A19E95" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">SPEC 26 24 16 · PART 2</text>
+            <rect x="282" y="46" width="150" height="34" fill="#1A1A18" stroke="#FF6600"/>
+            <text x="290" y="61" fill="#FAF9F6" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">600 A FRAME · 100%</text>
+            <text x="290" y="74" fill="#FF8533" font-family="JetBrains Mono, monospace" font-size="7.5">Switchgear frame mismatch</text>
+          </svg>
+        </div>
+      `
     }
   };
 
@@ -241,6 +265,7 @@ const prefersReducedMotion = () =>
   const impactEl     = qs('#wb-impact', root);
   const actionEl     = qs('#wb-action', root);
   const rfiEl        = qs('#wb-rfi', root);
+  const copyBtn      = qs('#wb-copy-rfi', root);
 
   function renderFinding(key) {
     const f = FINDINGS[key];
@@ -261,7 +286,8 @@ const prefersReducedMotion = () =>
     }
 
     if (excerptsWrap) {
-      excerptsWrap.innerHTML = f.excerpts.map((ex, idx) => `
+      const schematic = f.schematicHtml || '';
+      const quotesHtml = f.excerpts.map((ex, idx) => `
         ${idx > 0 ? '<div class="wb-connector-line">Cross-referenced against</div>' : ''}
         <div class="wb-excerpt-box">
           <div class="wb-excerpt-box__cite">
@@ -271,6 +297,7 @@ const prefersReducedMotion = () =>
           <div class="wb-excerpt-box__quote">${ex.quote}</div>
         </div>
       `).join('');
+      excerptsWrap.innerHTML = schematic + quotesHtml;
     }
 
     if (badgesWrap) {
@@ -292,10 +319,118 @@ const prefersReducedMotion = () =>
     tab.addEventListener('click', () => renderFinding(tab.dataset.finding));
   });
 
+  if (copyBtn && rfiEl) {
+    let resetTimer = null;
+    copyBtn.addEventListener('click', () => {
+      const text = rfiEl.textContent.trim();
+      if (!text) return;
+      const done = () => {
+        copyBtn.textContent = 'Copied \u2713';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          copyBtn.textContent = 'Copy RFI';
+        }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        done();
+      }
+    });
+  }
+
   renderFinding('f01');
 })();
 
-/* ── 6. Smooth Scroll for In-Page Anchors ───────────────────────────────── */
+/* ── 6. Hero 3-State Auto-Cycling Inspection Engine ──────────────────────── */
+(function initHeroEngine() {
+  const root = qs('#hero-engine');
+  if (!root) return;
+
+  const pills = qsa('.engine-pill', root);
+  const panels = qsa('.engine-panel', root);
+  const statusEl = qs('#engine-status-text', root);
+  const STATUS_LABELS = {
+    '0': '01 \u00B7 INGESTING BID PACKAGE & E-SHEETS',
+    '1': '02 \u00B7 CROSS-REFERENCING DRAWINGS \u00D7 SPECS',
+    '2': '03 \u00B7 4 P1 FINDINGS VERIFIED \u00B7 CITATION LOCKED'
+  };
+
+  let activeIdx = 0;
+  let paused = false;
+  let manualLocked = false;
+  let timer = null;
+
+  function showStage(idx) {
+    activeIdx = idx;
+    const key = String(idx);
+    pills.forEach(p => {
+      const active = p.dataset.stage === key;
+      p.classList.toggle('is-active', active);
+      p.setAttribute('aria-selected', String(active));
+    });
+    panels.forEach(panel => {
+      panel.classList.toggle('is-active', panel.dataset.stage === key);
+    });
+    if (statusEl && STATUS_LABELS[key]) {
+      statusEl.textContent = STATUS_LABELS[key];
+    }
+  }
+
+  pills.forEach((pill, i) => {
+    pill.addEventListener('click', () => {
+      manualLocked = true;
+      if (timer) clearInterval(timer);
+      showStage(i);
+    });
+  });
+
+  root.addEventListener('mouseenter', () => { paused = true; });
+  root.addEventListener('mouseleave', () => { paused = false; });
+
+  showStage(0);
+
+  if (!prefersReducedMotion()) {
+    timer = setInterval(() => {
+      if (!paused && !manualLocked) {
+        showStage((activeIdx + 1) % panels.length);
+      }
+    }, 4200);
+  }
+})();
+
+/* ── 7. Interactive 4-Tab Pipeline Tour ─────────────────────────────────── */
+(function initPipelineTour() {
+  const root = qs('#pipeline-tour');
+  if (!root) return;
+
+  const tabs = qsa('.tour-tab', root);
+  const panes = qsa('.tour-pane', root);
+  const fill = qs('#tour-progress-fill', root);
+
+  function selectTour(idx) {
+    const key = String(idx);
+    tabs.forEach(t => {
+      const active = t.dataset.tour === key;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    panes.forEach(p => {
+      p.classList.toggle('is-active', p.dataset.tour === key);
+    });
+    if (fill) {
+      fill.style.width = `${Math.min(100, Math.max(25, Number(idx) * 25))}%`;
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => selectTour(tab.dataset.tour));
+  });
+
+  selectTour('1');
+})();
+
+/* ── 8. Smooth Scroll for In-Page Anchors ───────────────────────────────── */
 (function initSmoothScroll() {
   const NAV_H = 76;
   qsa('a[href^="#"]').forEach(a => {
