@@ -126,7 +126,7 @@
           <div>
             <div class="pipeline-step__who">Our Code</div>
             <h3>Find candidate risks</h3>
-            <p>Rules built for electrical work scan the whole package for the things that cost subcontractors money: long-lead equipment, scope-boundary language, drawing and spec numbers that disagree, testing and commissioning requirements, and contract and schedule terms. Claude never receives the whole package, only focused evidence per candidate.</p>
+            <p>Rules built for electrical work scan the whole package for the things that cost subcontractors money: long-lead equipment, scope-boundary language, drawing and spec numbers that disagree, testing and commissioning requirements, and contract and schedule terms. Our analysis models never receive the whole package, only focused evidence per candidate.</p>
             <div class="pipeline-out"><b>Output:</b> candidate risks with evidence sets</div>
           </div>
           <div class="pipeline-vis">
@@ -144,9 +144,9 @@
         <li class="pipeline-step reveal">
           <div class="pipeline-step__num pipeline-step__num--ai">04</div>
           <div>
-            <div class="pipeline-step__who">Claude API from Anthropic</div>
-            <h3>Claude reviews the evidence</h3>
-            <p>BidEyes uses the commercial Anthropic Claude API in three roles: classifying candidates, reading drawings, specs and addenda side by side, and drafting findings. Every finding must include an exact quote and page reference — no evidence, no finding.</p>
+            <div class="pipeline-step__who">BidEyes Analysis Engine</div>
+            <h3>AI reviews the evidence</h3>
+            <p>BidEyes uses commercial AI models in three roles: classifying candidates, reading drawings, specs and addenda side by side, and drafting findings. Every finding must include an exact quote and page reference — no evidence, no finding.</p>
             <div class="pipeline-out"><b>Output:</b> draft findings with quote &amp; page</div>
           </div>
           <div class="pipeline-vis">
@@ -158,9 +158,9 @@
         <li class="pipeline-step reveal">
           <div class="pipeline-step__num pipeline-step__num--ai">05</div>
           <div>
-            <div class="pipeline-step__who">Our Code &amp; Claude</div>
+            <div class="pipeline-step__who">Our Code &amp; Verification Pass</div>
             <h3>Check the evidence</h3>
-            <p>Our code confirms that every quote appears word for word on the page it cites. Missing-scope claims are searched across the whole package and dropped if covered elsewhere. We check the change map for superseding addenda, then run an adversarial Claude pass trying to disprove each finding.</p>
+            <p>Our code confirms that every quote appears word for word on the page it cites. Missing-scope claims are searched across the whole package and dropped if covered elsewhere. We check the change map for superseding addenda, then run an adversarial verification pass trying to disprove each finding.</p>
             <div class="pipeline-out"><b>Output:</b> verified findings</div>
           </div>
           <div class="pipeline-vis">
@@ -216,10 +216,10 @@
         <div class="kicker"><span class="kicker__dot"></span>Pipeline Specification</div>
         <table class="data-table">
           <tbody>
-            <tr><th style="width:36%;">Model used for review passes</th><td>Claude 3.5 Sonnet</td></tr>
-            <tr><th>Model used for checking pass</th><td>Claude 3.5 Sonnet</td></tr>
+            <tr><th style="width:36%;">Review &amp; extraction passes</th><td>Commercial frontier reasoning models (isolated per-topic pass)</td></tr>
+            <tr><th>Adversarial checking pass</th><td>Independent second-pass verification against source pages</td></tr>
             <tr><th>How documents are sent</th><td>Page-level text, filtered by topic, one request per topic. The whole package is never sent in a single request.</td></tr>
-            <tr><th>Account</th><td>BidEyes&rsquo;s own commercial Anthropic API account.</td></tr>
+            <tr><th>Account</th><td>BidEyes&rsquo;s own commercial API accounts under zero-training terms.</td></tr>
           </tbody>
         </table>
       </div>

@@ -94,7 +94,7 @@
           <div id="upload-log"></div>
           <div id="provision-msg" style="display:none; margin-top:16px; padding:16px; background:var(--danger-soft); border:1px solid #FECACA;">
             <strong style="display:block; color:var(--danger); font-size:0.9rem; margin-bottom:4px;">Account Provisioning Required</strong>
-            <p style="color:var(--danger); font-size:0.86rem; line-height:1.55;">This account is currently restricted to view-only access. To run live extractions using the Claude API, our team must manually provision your secure workspace and execute a data agreement. <a href="request-pilot.html" style="text-decoration:underline; font-weight:600;">Request full access.</a></p>
+            <p style="color:var(--danger); font-size:0.86rem; line-height:1.55;">This account is currently restricted to view-only access. To run live extractions using our AI pipeline, our team must manually provision your secure workspace and execute a data agreement. <a href="request-pilot.html" style="text-decoration:underline; font-weight:600;">Request full access.</a></p>
           </div>
         </div>
       </div>
@@ -203,7 +203,7 @@
       setTimeout(() => { progressFill.style.width = '20%'; progressPct.textContent = '20%'; progressText.textContent = 'Uploading...'; logMessage('Uploading document package...'); }, 500);
       setTimeout(() => { progressFill.style.width = '45%'; progressPct.textContent = '45%'; progressText.textContent = 'Parsing PDFs...'; logMessage('Running OCR and PyMuPDF text extraction...'); }, 1500);
       setTimeout(() => { progressFill.style.width = '60%'; progressPct.textContent = '60%'; progressText.textContent = 'Topic Routing...'; logMessage('Segmenting into Division 01 and Division 26...'); }, 2500);
-      setTimeout(() => { progressFill.style.width = '85%'; progressPct.textContent = '85%'; progressText.textContent = 'Claude Verification...'; logMessage('Connecting to Anthropic Claude API...'); }, 4000);
+      setTimeout(() => { progressFill.style.width = '85%'; progressPct.textContent = '85%'; progressText.textContent = 'AI Verification...'; logMessage('Connecting to BidEyes analysis engine...'); }, 4000);
       setTimeout(() => {
         progressFill.style.width = '85%';
         progressFill.style.background = 'var(--warn)';

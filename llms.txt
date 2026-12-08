@@ -3,7 +3,7 @@
 Look closer. Bid smarter.
 
 BidEyes is a pre-bid risk review pipeline for commercial electrical subcontractors. 
-It uses the Anthropic Claude API to cross-reference MEP specifications, drawings, and addenda.
+It uses commercial AI models and deterministic verification to cross-reference MEP specifications, drawings, and addenda.
 
 ## Core Features
 - Extracts scope gaps and spec conflicts.
@@ -11,8 +11,8 @@ It uses the Anthropic Claude API to cross-reference MEP specifications, drawings
 - Provides exact page citations for every finding.
 
 ## Technical Stack
-- Model: Claude 3.5 Sonnet (claude-3-5-sonnet-20241022)
-- Architecture: Document ingestion -> Topic Routing -> Claude API Extraction -> JSON validation -> UI
+- Engine: Commercial AI reasoning models + deterministic Python verification
+- Architecture: Document ingestion -> Topic Routing -> AI Extraction -> JSON validation -> UI
 - Security: TLS 1.3, Auth via Clerk, No model training on customer data.
 
 ## Documentation
