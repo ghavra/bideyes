@@ -3,7 +3,7 @@ export const CONFIG = {
   TAGLINE: "Look closer. Bid smarter.",
   POSITIONING_LINE: "Pre-bid risk review for commercial electrical subcontractors.",
   OPERATOR_LEGAL: "BidEyes",
-  OPERATOR_FULL: "BidEyes, a sole proprietorship owned and operated by Raghav Sharma",
+  OPERATOR_FULL: "BidEyes, operated by Raghav Sharma",
   FOUNDED: "March 2026",
   FOUNDER_EMAIL: "founder@bideyes.tech",
   SUPPORT_EMAIL: "support@bideyes.tech"

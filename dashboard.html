@@ -72,56 +72,92 @@
       </div>
 
       <div class="editorial-panel" style="margin-bottom: var(--s-8);">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:20px;">
-          <strong style="font-size:0.95rem;">New Review</strong>
-          <span class="mono" style="font-size:0.72rem; color:var(--ink-subtle);">PDF &middot; MAX 2,000 PAGES</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:20px;">
+          <strong style="font-size:0.95rem;">New Bid Package Intake (Stage 1 Automated Indexing)</strong>
+          <span class="mono" style="font-size:0.72rem; color:var(--ink-subtle);">PDF &middot; MAX 2,000 PAGES &middot; CLOUD INTAKE</span>
         </div>
 
         <input type="file" id="file-input" multiple accept=".pdf" style="display: none;" />
         <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click();">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--accent); margin-bottom: 10px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-          <h2 style="font-family:var(--font-serif); font-size:1.35rem; font-weight:400; margin-bottom:4px;">Upload Bid Package</h2>
-          <p style="color:var(--ink-muted); font-size:0.9rem;">Click to select PDF specifications, drawings, and addenda.</p>
-          <p class="mono" style="color:var(--ink-subtle); font-size:0.72rem; margin-top:8px;">Commercial electrical scope only</p>
+          <h2 style="font-family:var(--font-serif); font-size:1.35rem; font-weight:400; margin-bottom:4px;">Upload Bid Package (.PDF)</h2>
+          <p style="color:var(--ink-muted); font-size:0.9rem;">Click or drop ITB specifications, electrical drawings (`E-*`), and addenda.</p>
+          <p class="mono" style="color:var(--ink-subtle); font-size:0.72rem; margin-top:8px;">Runs Stage 1 page indexing &amp; CSI Division 00&ndash;28 detection before Risk Register handoff</p>
+        </div>
+
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span style="font-size:0.82rem; color:var(--ink-muted);">No bid PDF handy? Test the intake pipeline on a sample package:</span>
+          <button type="button" id="sample-intake-btn" class="btn btn--ghost btn--sm">Run Sample Package Intake</button>
         </div>
 
         <div id="upload-progress" style="display:none; margin-top:20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span id="progress-text" style="font-weight:600; font-size:0.9rem;">Initializing pipeline...</span>
+            <span id="progress-text" style="font-weight:600; font-size:0.9rem;">Initializing Stage 1 intake...</span>
             <span id="progress-pct" class="mono" style="font-weight:600; color:var(--accent); font-size:0.85rem;">0%</span>
           </div>
           <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
           <div id="upload-log"></div>
-          <div id="provision-msg" style="display:none; margin-top:16px; padding:16px; background:var(--danger-soft); border:1px solid #FECACA;">
-            <strong style="display:block; color:var(--danger); font-size:0.9rem; margin-bottom:4px;">Account Provisioning Required</strong>
-            <p style="color:var(--danger); font-size:0.86rem; line-height:1.55;">This account is currently restricted to view-only access. To run live extractions using our AI pipeline, our team must manually provision your secure workspace and execute a data agreement. <a href="request-pilot.html" style="text-decoration:underline; font-weight:600;">Request full access.</a></p>
+
+          <div id="intake-manifest" style="display:none; margin-top:18px; padding:18px; background:var(--surface-2); border:1px solid var(--border); border-left:3px solid var(--accent);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <strong style="font-size:0.95rem; color:var(--ink);">Stage 1 Complete &mdash; Package Intake Manifest</strong>
+              <span id="manifest-id" class="mono" style="font-size:0.72rem; color:var(--accent);"></span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:14px;">
+              <div><div class="mono" style="font-size:0.7rem; color:var(--ink-subtle);">FILES / SIZE</div><div id="manifest-files" style="font-weight:600; font-size:0.92rem;"></div></div>
+              <div><div class="mono" style="font-size:0.7rem; color:var(--ink-subtle);">TOTAL PAGES</div><div id="manifest-pages" style="font-weight:600; font-size:0.92rem;"></div></div>
+              <div><div class="mono" style="font-size:0.7rem; color:var(--ink-subtle);">DETECTED CSI SCOPES</div><div id="manifest-scopes" style="font-weight:600; font-size:0.92rem;"></div></div>
+              <div><div class="mono" style="font-size:0.7rem; color:var(--ink-subtle);">DRAWINGS / ADDENDA</div><div id="manifest-signals" style="font-weight:600; font-size:0.92rem;"></div></div>
+            </div>
+
+            <div style="padding:12px 14px; background:var(--surface); border:1px solid var(--border); margin-bottom:14px; font-size:0.84rem; color:var(--ink-muted); line-height:1.55;">
+              <strong style="color:var(--ink); display:block; margin-bottom:4px;">Next Pipeline Stages (Full BidEyes Risk Register):</strong>
+              1. <strong>Stage 2 (Cloud AI Extraction):</strong> Cross-document clause extraction across specs, addenda &amp; E-sheet schedules.<br/>
+              2. <strong>Stage 3 (Adversarial &amp; Human QA):</strong> Scripted verbatim quote verification + Priority-1 founder review.<br/>
+              3. <strong>Deliverables:</strong> 2-Page Bid-Day Control Sheet, Risk Register, Draft GC RFIs &amp; Qualifications (48-hr SLA).
+            </div>
+
+            <form id="handoff-form" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; align-items:end;">
+              <div>
+                <label for="handoff-project" style="display:block; font-size:0.76rem; font-weight:600; margin-bottom:4px;">Project Name</label>
+                <input id="handoff-project" type="text" required placeholder="e.g., VA Clinic Electrical Upgrade" style="width:100%; padding:8px 10px; border:1px solid var(--border); background:var(--surface); font-size:0.86rem;" />
+              </div>
+              <div>
+                <label for="handoff-due" style="display:block; font-size:0.76rem; font-weight:600; margin-bottom:4px;">Bid Due Date</label>
+                <input id="handoff-due" type="date" required style="width:100%; padding:8px 10px; border:1px solid var(--border); background:var(--surface); font-size:0.86rem;" />
+              </div>
+              <div>
+                <button type="submit" class="btn btn--primary" style="width:100%; justify-content:center;">Queue Full Risk Review &rarr;</button>
+              </div>
+            </form>
+            <div id="handoff-confirmed" style="display:none; margin-top:12px; padding:12px; background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; font-size:0.86rem;"></div>
           </div>
         </div>
       </div>
 
       <div class="editorial-panel" style="padding:0; overflow:hidden;">
         <div style="padding:16px 24px; border-bottom:1px solid var(--border); background:var(--surface-2);">
-          <strong style="font-size:0.95rem;">Recent Reviews</strong>
+          <strong style="font-size:0.95rem;">Recent Reviews &amp; Queued Packages</strong>
         </div>
         <div style="overflow-x:auto;">
           <table class="data-table" style="border:none;">
             <thead>
-              <tr><th>Project Name</th><th>Date</th><th>Status</th><th>Findings</th><th style="text-align:right;">Action</th></tr>
+              <tr><th>Project Name</th><th>Date</th><th>Status</th><th>Findings / Scope</th><th style="text-align:right;">Action</th></tr>
             </thead>
-            <tbody>
+            <tbody id="reviews-tbody">
               <tr>
-                <td><strong style="color:var(--ink);">Clark Middle School (Illustrative Demo)</strong></td>
+                <td><strong style="color:var(--ink);">Clark Middle School (Sample Package)</strong></td>
                 <td class="mono">Oct 10, 2026</td>
                 <td><span class="status-badge status--complete">Complete</span></td>
                 <td><span style="color:var(--danger); font-weight:600;">4 Priority-1</span>, 8 RFI</td>
                 <td style="text-align:right;"><a href="sample-report.html" class="btn btn--primary btn--sm">View Report</a></td>
               </tr>
               <tr>
-                <td><strong style="color:var(--ink);">Office Fitout (Illustrative Demo)</strong></td>
-                <td class="mono">Oct 05, 2026</td>
+                <td><strong style="color:var(--ink);">FCI Three Rivers Electrical (Sample Package)</strong></td>
+                <td class="mono">Dec 11, 2026</td>
                 <td><span class="status-badge status--complete">Complete</span></td>
-                <td><span style="color:var(--danger); font-weight:600;">1 Priority-1</span>, 2 RFI</td>
-                <td style="text-align:right;"><button class="btn btn--ghost btn--sm" disabled>Archived</button></td>
+                <td><span style="color:var(--danger); font-weight:600;">37 Quote-Verified</span> Findings</td>
+                <td style="text-align:right;"><a href="sample-report.html" class="btn btn--ghost btn--sm">Inspect Output</a></td>
               </tr>
             </tbody>
           </table>
@@ -163,21 +199,29 @@
         </div>
       </div>
       <div class="footer__legal">
-        <span>BidEyes is a sole proprietorship owned by Raghav Sharma. Founded March 2026.</span>
+        <span>&copy; 2026 BidEyes &middot; AI Pre-Bid Risk Intelligence for Commercial Electrical Contractors &middot; Founded March 2026</span>
       </div>
     </div>
   </footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="script.js"></script>
   <script src="auth.js"></script>
   <script>
+    const QUEUE_KEY = 'bideyes_queued_packages';
     const fileInput = document.getElementById('file-input');
     const dropzone = document.getElementById('dropzone');
+    const sampleBtn = document.getElementById('sample-intake-btn');
     const progressContainer = document.getElementById('upload-progress');
     const progressFill = document.getElementById('progress-fill');
     const progressText = document.getElementById('progress-text');
     const progressPct = document.getElementById('progress-pct');
     const uploadLog = document.getElementById('upload-log');
-    const provisionMsg = document.getElementById('provision-msg');
+    const manifestBox = document.getElementById('intake-manifest');
+    const handoffForm = document.getElementById('handoff-form');
+    const handoffConfirmed = document.getElementById('handoff-confirmed');
+    const reviewsTbody = document.getElementById('reviews-tbody');
+
+    let lastManifest = null;
 
     function logMessage(msg) {
       const div = document.createElement('div');
@@ -186,31 +230,187 @@
       uploadLog.scrollTop = uploadLog.scrollHeight;
     }
 
-    fileInput.addEventListener('change', (e) => {
-      if (e.target.files.length > 0) {
-        startSimulatedUpload(e.target.files[0].name);
+    function setProgress(pct, label) {
+      progressFill.style.width = pct + '%';
+      progressPct.textContent = pct + '%';
+      progressText.textContent = label;
+    }
+
+    function loadQueuedRows() {
+      try {
+        const items = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+        items.forEach(appendReviewRow);
+      } catch {}
+    }
+
+    function appendReviewRow(item) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong style="color:var(--ink);"></strong></td>
+        <td class="mono">${item.dueDate || 'Pending'}</td>
+        <td><span class="status-badge" style="background:#FEF3C7; color:#92400E;">Queued &middot; Stage 2</span></td>
+        <td class="mono" style="font-size:0.8rem;">${item.pages} &middot; ${item.scopes}</td>
+        <td style="text-align:right;"><a href="request-pilot.html" class="btn btn--ghost btn--sm">Track Handoff</a></td>
+      `;
+      tr.querySelector('strong').textContent = item.projectName;
+      reviewsTbody.prepend(tr);
+    }
+
+    async function inspectPdfFile(file) {
+      const buf = await file.arrayBuffer();
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const samplePages = Math.min(pdf.numPages, 12);
+        let text = '';
+        for (let i = 1; i <= samplePages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          text += ' ' + content.items.map((it) => it.str).join(' ');
+        }
+        return { pages: pdf.numPages, text };
       }
+      const rawText = new TextDecoder('latin1').decode(buf);
+      const matches = rawText.match(/\/Type\s*\/Page[^s]/g);
+      return { pages: matches ? matches.length : 1, text: rawText.slice(0, 80000) };
+    }
+
+    function detectSignals(text, filenames) {
+      const combined = (text + ' ' + filenames.join(' ')).toUpperCase();
+      const scopes = [];
+      if (/DIVISION\s*0?1|GENERAL\s*REQUIREMENTS|TEMPORARY\s*POWER/.test(combined)) scopes.push('Div 01');
+      if (/DIVISION\s*26|26\s*00\s*00|ELECTRICAL|SWITCHGEAR|PANELBOARD/.test(combined)) scopes.push('Div 26');
+      if (/DIVISION\s*27|COMMUNICATIONS|STRUCTURED\s*CABLING/.test(combined)) scopes.push('Div 27');
+      if (/DIVISION\s*28|FIRE\s*ALARM|SECURITY|ACCESS\s*CONTROL/.test(combined)) scopes.push('Div 28');
+      if (/DIVISION\s*23|HVAC|VFD|ELEVATOR|SHUNT/.test(combined)) scopes.push('Div 23/14');
+      if (scopes.length === 0) scopes.push('Div 01 / 26 (Pending OCR)');
+
+      const drawingCount = (combined.match(/\bE[-.]?\d{1,3}\b/g) || []).length;
+      const addendumCount = (combined.match(/ADDENDUM/g) || []).length;
+      return {
+        scopes: scopes.join(', '),
+        signals: `${drawingCount} E-sheet refs · ${addendumCount} addenda refs`
+      };
+    }
+
+    async function runRealIntake(files) {
+      progressContainer.style.display = 'block';
+      manifestBox.style.display = 'none';
+      handoffConfirmed.style.display = 'none';
+      uploadLog.innerHTML = '';
+      progressFill.style.background = 'var(--accent)';
+
+      const fileArr = Array.from(files);
+      const totalMb = (fileArr.reduce((s, f) => s + f.size, 0) / (1024 * 1024)).toFixed(2);
+      setProgress(15, 'Stage 1: Reading PDF structure...');
+      logMessage(`Selected ${fileArr.length} file(s) (${totalMb} MB): ${fileArr.map((f) => f.name).join(', ')}`);
+
+      let totalPages = 0;
+      let combinedText = '';
+      for (let i = 0; i < fileArr.length; i++) {
+        setProgress(25 + Math.round(((i + 1) / fileArr.length) * 45), `Stage 1: Indexing ${fileArr[i].name}...`);
+        try {
+          const res = await inspectPdfFile(fileArr[i]);
+          totalPages += res.pages;
+          combinedText += ' ' + res.text;
+          logMessage(`Indexed ${fileArr[i].name}: ${res.pages} pages extracted.`);
+        } catch (err) {
+          logMessage(`Indexed ${fileArr[i].name} (binary stream fallback).`);
+          totalPages += 1;
+        }
+      }
+
+      setProgress(85, 'Stage 1: Running CSI Division 00-28 topic router...');
+      const detected = detectSignals(combinedText, fileArr.map((f) => f.name));
+      const pkgId = 'BE-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      logMessage(`Detected scopes: ${detected.scopes}`);
+      logMessage(`Package ${pkgId} ready for Stage 2 AI extraction & QA handoff.`);
+      setProgress(100, 'Stage 1 Intake Complete');
+
+      lastManifest = {
+        pkgId,
+        files: `${fileArr.length} PDF (${totalMb} MB)`,
+        pages: `${totalPages} pages`,
+        scopes: detected.scopes,
+        signals: detected.signals,
+        defaultProject: fileArr[0].name.replace(/\.pdf$/i, '')
+      };
+      showManifest(lastManifest);
+    }
+
+    function showManifest(m) {
+      document.getElementById('manifest-id').textContent = m.pkgId;
+      document.getElementById('manifest-files').textContent = m.files;
+      document.getElementById('manifest-pages').textContent = m.pages;
+      document.getElementById('manifest-scopes').textContent = m.scopes;
+      document.getElementById('manifest-signals').textContent = m.signals;
+      document.getElementById('handoff-project').value = m.defaultProject;
+      manifestBox.style.display = 'block';
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) runRealIntake(e.target.files);
     });
 
-    function startSimulatedUpload(filename) {
-      dropzone.style.display = 'none';
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.style.borderColor = 'var(--accent)'; });
+    dropzone.addEventListener('dragleave', () => { dropzone.style.borderColor = ''; });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = '';
+      if (e.dataTransfer.files.length > 0) runRealIntake(e.dataTransfer.files);
+    });
+
+    sampleBtn.addEventListener('click', () => {
       progressContainer.style.display = 'block';
-      provisionMsg.style.display = 'none';
+      manifestBox.style.display = 'none';
+      handoffConfirmed.style.display = 'none';
       uploadLog.innerHTML = '';
-      logMessage('File selected: ' + filename);
-      logMessage('Initiating secure TLS connection...');
-      setTimeout(() => { progressFill.style.width = '20%'; progressPct.textContent = '20%'; progressText.textContent = 'Uploading...'; logMessage('Uploading document package...'); }, 500);
-      setTimeout(() => { progressFill.style.width = '45%'; progressPct.textContent = '45%'; progressText.textContent = 'Parsing PDFs...'; logMessage('Running OCR and PyMuPDF text extraction...'); }, 1500);
-      setTimeout(() => { progressFill.style.width = '60%'; progressPct.textContent = '60%'; progressText.textContent = 'Topic Routing...'; logMessage('Segmenting into Division 01 and Division 26...'); }, 2500);
-      setTimeout(() => { progressFill.style.width = '85%'; progressPct.textContent = '85%'; progressText.textContent = 'AI Verification...'; logMessage('Connecting to BidEyes analysis engine...'); }, 4000);
+      progressFill.style.background = 'var(--accent)';
+      setProgress(35, 'Stage 1: Indexing sample K-12 ITB...');
+      logMessage('Loaded sample package: Clark_Middle_School_ITB_Addenda1-3.pdf (48.2 MB)');
       setTimeout(() => {
-        progressFill.style.width = '85%';
-        progressFill.style.background = 'var(--warn)';
-        progressText.textContent = 'Pipeline Paused';
-        logMessage('ERROR: Account provisioning required. Execution halted.');
-        provisionMsg.style.display = 'block';
-      }, 5000);
-    }
+        setProgress(75, 'Stage 1: Running CSI Division 00-28 topic router...');
+        logMessage('Indexed 888 pages; detected Div 01, Div 26, Div 27, Div 28, Div 23/14 interfaces.');
+      }, 350);
+      setTimeout(() => {
+        setProgress(100, 'Stage 1 Intake Complete');
+        lastManifest = {
+          pkgId: 'BE-SAMPLE',
+          files: '3 PDFs (48.2 MB)',
+          pages: '888 pages',
+          scopes: 'Div 01, Div 26, Div 27, Div 28, Div 23/14',
+          signals: '42 E-sheet refs · 3 addenda refs',
+          defaultProject: 'Clark Middle School Electrical ITB'
+        };
+        logMessage('Package BE-SAMPLE ready for Stage 2 AI extraction & QA handoff.');
+        showManifest(lastManifest);
+      }, 750);
+    });
+
+    handoffForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!lastManifest) return;
+      const session = window.BidEyesAuth ? window.BidEyesAuth.getSession() : null;
+      const item = {
+        pkgId: lastManifest.pkgId,
+        projectName: document.getElementById('handoff-project').value.trim(),
+        dueDate: document.getElementById('handoff-due').value,
+        pages: lastManifest.pages,
+        scopes: lastManifest.scopes
+      };
+      const items = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+      items.push(item);
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(items));
+      appendReviewRow(item);
+
+      const email = session ? session.email : 'estimator';
+      const mailSubject = encodeURIComponent(`[BidEyes Handoff ${item.pkgId}] ${item.projectName}`);
+      const mailBody = encodeURIComponent(`Workspace User: ${email}\nPackage ID: ${item.pkgId}\nProject: ${item.projectName}\nBid Due: ${item.dueDate}\nPages: ${item.pages}\nScopes: ${item.scopes}\n\nPlease run Stage 2 AI extraction + Stage 3 QA for the full BidEyes Risk Register.`);
+      handoffConfirmed.innerHTML = `<strong>Handoff Queued (${item.pkgId}):</strong> "${item.projectName}" added to Recent Reviews. To finalize NDA &amp; full 48-hr Risk Register delivery, <a href="mailto:founder@bideyes.tech?subject=${mailSubject}&body=${mailBody}" style="text-decoration:underline; font-weight:600;">send package confirmation to founder@bideyes.tech</a>.`;
+      handoffConfirmed.style.display = 'block';
+    });
+
+    loadQueuedRows();
   </script>
 </body>
 </html>

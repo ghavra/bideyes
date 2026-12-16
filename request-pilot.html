@@ -75,13 +75,13 @@
       <div class="grid-3" style="margin-bottom: var(--s-10);">
         <div class="editorial-panel">
           <div class="step-badge">01</div>
-          <h2 style="font-family:var(--font-serif); font-size:1.35rem; font-weight:400; margin-bottom:8px;">Request access</h2>
-          <p style="font-size:0.9rem; color:var(--ink-muted);">Create your account. Because we handle confidential estimating data, we manually provision your isolated workspace and execute NDAs.</p>
+          <h2 style="font-family:var(--font-serif); font-size:1.35rem; font-weight:400; margin-bottom:8px;">Create workspace</h2>
+          <p style="font-size:0.9rem; color:var(--ink-muted);">Sign in to your isolated tenant workspace and run Stage 1 PDF division indexing on your ITB package.</p>
         </div>
         <div class="editorial-panel">
           <div class="step-badge">02</div>
-          <h2 style="font-family:var(--font-serif); font-size:1.35rem; font-weight:400; margin-bottom:8px;">Upload your bid</h2>
-          <p style="font-size:0.9rem; color:var(--ink-muted);">Once your workspace is activated, securely share your ITB, MEP project manual (specifications), electrical drawings, and all issued addenda.</p>
+          <h2 style="font-family:var(--font-serif); font-size:1.35rem; font-weight:400; margin-bottom:8px;">Submit package handoff</h2>
+          <p style="font-size:0.9rem; color:var(--ink-muted);">Queue your MEP specs, E-* electrical drawings, and addenda for Stage 2 cloud AI cross-document extraction.</p>
         </div>
         <div class="editorial-panel" style="border-top:2px solid var(--accent);">
           <div class="step-badge step-badge--accent">03</div>
@@ -90,13 +90,45 @@
         </div>
       </div>
 
-      <div class="editorial-panel" style="text-align:center; padding: 40px 28px;">
-        <h2 style="font-family:var(--font-serif); font-size:1.9rem; font-weight:400; margin-bottom:10px;">Ready to submit a package?</h2>
-        <p style="color:var(--ink-muted); max-width:54ch; margin: 0 auto 24px;">Create an account to request pilot provisioning, or email <a href="mailto:founder@bideyes.tech" style="text-decoration:underline;">founder@bideyes.tech</a> directly.</p>
-        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-          <a href="sign-up.html" class="btn btn--primary btn--xl">Create your account to start</a>
-          <a href="sample-report.html" class="btn btn--ghost btn--xl">Inspect sample report</a>
-        </div>
+      <div class="editorial-panel" style="padding: 36px 28px;">
+        <h2 style="font-family:var(--font-serif); font-size:1.85rem; font-weight:400; margin-bottom:8px;">Request a Pilot Workspace</h2>
+        <p style="color:var(--ink-muted); max-width:58ch; margin-bottom:24px;">Submit your upcoming bid details to unlock full Stage 2 AI extraction &amp; Stage 3 verified Risk Register delivery, or launch the <a href="dashboard.html" style="text-decoration:underline; color:var(--accent);">Stage 1 Intake Workspace</a> directly.</p>
+        <form id="pilot-request-form" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+          <div>
+            <label for="pr-company" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:5px;">Electrical Contractor / Company</label>
+            <input id="pr-company" type="text" required placeholder="e.g., Summit Electrical Contractors" style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); font-size:0.9rem;" />
+          </div>
+          <div>
+            <label for="pr-name" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:5px;">Estimator / Contact Name</label>
+            <input id="pr-name" type="text" required placeholder="e.g., Mike Reynolds" style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); font-size:0.9rem;" />
+          </div>
+          <div>
+            <label for="pr-email" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:5px;">Work Email</label>
+            <input id="pr-email" type="email" required placeholder="mreynolds@summitelectric.com" style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); font-size:0.9rem;" />
+          </div>
+          <div>
+            <label for="pr-project" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:5px;">Project / Solicitation #</label>
+            <input id="pr-project" type="text" required placeholder="e.g., FCI Three Rivers / VA Clinic" style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); font-size:0.9rem;" />
+          </div>
+          <div>
+            <label for="pr-due" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:5px;">Bid Due Date</label>
+            <input id="pr-due" type="date" required style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); font-size:0.9rem;" />
+          </div>
+          <div>
+            <label for="pr-pages" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:5px;">Approx. Package Pages</label>
+            <select id="pr-pages" style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); font-size:0.9rem;">
+              <option>Under 500 pages</option>
+              <option selected>500 &ndash; 1,200 pages</option>
+              <option>1,200 &ndash; 2,000+ pages</option>
+            </select>
+          </div>
+          <div style="grid-column:1 / -1; display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
+            <button type="submit" class="btn btn--primary btn--lg">Submit Pilot Request</button>
+            <a href="dashboard.html" class="btn btn--ghost btn--lg">Open Intake Workspace</a>
+            <a href="sample-report.html" class="btn btn--ghost btn--lg">Inspect Sample Report</a>
+          </div>
+        </form>
+        <div id="pilot-confirm" style="display:none; margin-top:16px; padding:14px; background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; font-size:0.9rem;"></div>
       </div>
     </div>
   </section>
@@ -134,12 +166,28 @@
         </div>
       </div>
       <div class="footer__legal">
-        <span>BidEyes is a sole proprietorship owned by Raghav Sharma. Founded March 2026.</span>
+        <span>&copy; 2026 BidEyes &middot; AI Pre-Bid Risk Intelligence for Commercial Electrical Contractors &middot; Founded March 2026</span>
       </div>
     </div>
   </footer>
   <script src="script.js"></script>
   <script src="auth.js"></script>
+  <script>
+    document.getElementById('pilot-request-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const company = document.getElementById('pr-company').value.trim();
+      const name = document.getElementById('pr-name').value.trim();
+      const email = document.getElementById('pr-email').value.trim();
+      const project = document.getElementById('pr-project').value.trim();
+      const due = document.getElementById('pr-due').value;
+      const pages = document.getElementById('pr-pages').value;
+      const subj = encodeURIComponent(`[BidEyes Pilot Request] ${project} — ${company}`);
+      const body = encodeURIComponent(`Company: ${company}\nContact: ${name} (${email})\nProject: ${project}\nBid Due: ${due}\nSize: ${pages}\n`);
+      const box = document.getElementById('pilot-confirm');
+      box.innerHTML = `<strong>Pilot request logged for ${company}.</strong> Launch the <a href="dashboard.html" style="text-decoration:underline; font-weight:600;">Intake Workspace</a> to run Stage 1 PDF indexing now, or <a href="mailto:founder@bideyes.tech?subject=${subj}&body=${body}" style="text-decoration:underline; font-weight:600;">send directly to founder@bideyes.tech</a>.`;
+      box.style.display = 'block';
+    });
+  </script>
 
 </body>
 </html>

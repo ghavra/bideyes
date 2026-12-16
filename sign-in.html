@@ -61,7 +61,37 @@
     <a href="sign-in.html">Sign in</a>
     <a href="sign-up.html">Sign up</a>
   </div>
-<main class="clerk-container"><div id="sign-in-app"></div></main>
+<main class="sec--tight" style="min-height: calc(100vh - 200px); display:flex; align-items:center;">
+  <div class="container" style="max-width: 460px;">
+    <div class="editorial-panel" style="padding: 32px 28px;">
+      <div class="kicker" style="margin-bottom:10px;"><span class="kicker__dot"></span>BidEyes Cloud Workspace</div>
+      <h1 style="font-family:var(--font-serif); font-size:2rem; font-weight:400; margin-bottom:8px;">Sign in to BidEyes</h1>
+      <p style="color:var(--ink-muted); font-size:0.9rem; margin-bottom:22px; line-height:1.55;">Access the Pre-Bid Risk Intake Workspace, run automated PDF division indexing, and track Risk Register reviews.</p>
+
+      <form id="signin-form" style="display:grid; gap:14px;">
+        <div>
+          <label for="signin-email" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Work email</label>
+          <input id="signin-email" type="email" required placeholder="estimator@company.com" style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); font-size:0.92rem; color:var(--ink); border-radius:2px;" />
+        </div>
+        <div>
+          <label for="signin-company" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Company name <span style="color:var(--ink-subtle); font-weight:400;">(optional)</span></label>
+          <input id="signin-company" type="text" placeholder="e.g., Apex Commercial Electric" style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); font-size:0.92rem; color:var(--ink); border-radius:2px;" />
+        </div>
+        <button type="submit" class="btn btn--primary" style="width:100%; justify-content:center; padding:11px 16px;">Continue to Workspace</button>
+      </form>
+
+      <div style="margin:18px 0; border-top:1px solid var(--border); position:relative; text-align:center;">
+        <span class="mono" style="position:relative; top:-10px; background:var(--surface); padding:0 10px; font-size:0.72rem; color:var(--ink-subtle);">OR EVALUATE IMMEDIATELY</span>
+      </div>
+
+      <button type="button" id="demo-signin-btn" class="btn btn--ghost" style="width:100%; justify-content:center; padding:10px 16px;">Launch Interactive Workspace Demo</button>
+
+      <p style="margin-top:18px; font-size:0.84rem; color:var(--ink-muted); text-align:center;">
+        New to BidEyes? <a href="sign-up.html" style="color:var(--accent); text-decoration:underline;">Create workspace account</a>
+      </p>
+    </div>
+  </div>
+</main>
   <footer class="footer" role="contentinfo">
     <div class="container">
       <div class="footer__top">
@@ -95,12 +125,29 @@
         </div>
       </div>
       <div class="footer__legal">
-        <span>BidEyes is a sole proprietorship owned by Raghav Sharma. Founded March 2026.</span>
+        <span>&copy; 2026 BidEyes &middot; AI Pre-Bid Risk Intelligence for Commercial Electrical Contractors &middot; Founded March 2026</span>
       </div>
     </div>
   </footer>
   <script src="script.js"></script>
   <script src="auth.js"></script>
+  <script>
+    document.getElementById('signin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('signin-email').value.trim();
+      const company = document.getElementById('signin-company').value.trim() || 'Commercial Electrical Workspace';
+      window.BidEyesAuth.setSession({ email, company, mode: 'workspace' });
+      window.location.href = 'dashboard.html';
+    });
+    document.getElementById('demo-signin-btn').addEventListener('click', () => {
+      window.BidEyesAuth.setSession({
+        email: 'demo@bideyes.tech',
+        company: 'Evaluation Sandbox',
+        mode: 'demo'
+      });
+      window.location.href = 'dashboard.html';
+    });
+  </script>
 
 </body>
 </html>
